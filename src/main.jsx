@@ -19,7 +19,7 @@ const validIqama = value => {
 };
 const formatNumber = (value, locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 
-function Logo({ label }) { return <a className="brand-logo-link" href="#top" aria-label={label}><img className="brand-logo" src={logo} alt="" /></a>; }
+function Logo({ label }) { return <a className="brand-logo-link" href="#top" aria-label={label} dir="ltr"><img className="brand-logo" src={logo} alt="" /></a>; }
 function Icon({ children }) { return <span className="field-icon" aria-hidden="true">{children}</span>; }
 
 function App() {
