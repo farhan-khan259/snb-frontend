@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { translations, getInitialLanguage, latinDigits } from "./i18n.js";
 import logo from "./images/logo.jpeg";
-import heroImage from "./images/finance-hero.png";
+import familyHero from "./images/family-hero.jpg";
 import "./style.css";
 
 const api = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
@@ -34,6 +34,7 @@ function App() {
   const [openFaq, setOpenFaq] = useState(null);
   const [amount, setAmount] = useState(495000);
   const [months, setMonths] = useState(60);
+  const [productType, setProductType] = useState("personal-loan");
   const t = translations[lang];
   const dialog = useRef(null), submitButton = useRef(null), submitting = useRef(false), requestId = useRef(null);
   const countries = useMemo(() => {
@@ -51,6 +52,7 @@ function App() {
   }, [lang, t]);
   useEffect(() => { if (reference && !dialog.current.open) dialog.current.showModal(); }, [reference]);
   function change(key, value) { requestId.current = null; setData(v => ({ ...v, [key]: value })); setErrors(v => ({ ...v, [key]: undefined })); setError(""); }
+  function changeProductType(value) { if (value !== productType) requestId.current = null; setProductType(value); setError(""); }
   function closeDialog() { dialog.current?.close(); setReference(""); setCopy(""); submitButton.current?.focus(); }
   async function submit(event) {
     event.preventDefault(); if (submitting.current) return;
@@ -66,7 +68,7 @@ function App() {
     submitting.current = true; setPending(true);
     try {
       requestId.current ??= crypto.randomUUID();
-      const res = await fetch(`${api}/api/applications`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fullName, iqama, basicSalary, mobile: phone.number, country: data.country, language: lang, requestId: requestId.current }) });
+      const res = await fetch(`${api}/api/applications`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fullName, iqama, basicSalary, mobile: phone.number, country: data.country, language: lang, requestId: requestId.current, productType }) });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) { setError(res.status === 429 ? "rateError" : "genericError"); return; }
       if (!appReference.test(result.reference)) { setError("genericError"); return; }
@@ -85,22 +87,61 @@ function App() {
       <button className="menu-toggle" type="button" aria-label={menuOpen ? t.closeMenu : t.openMenu} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><i/><i/><i/></button>
     </div></header>
     <main>
-      <section className="hero"><div className="container hero-grid">
-        <div className="hero-copy"><p className="eyebrow"><span/> {t.heroEyebrow}</p><h1>{t.heroTitle}</h1><p className="hero-text">{t.heroText}</p><div className="hero-actions"><a className="button primary" href="#inquiry">{t.heroCta}<b>→</b></a><p className="hero-trust"><i>✓</i>{t.heroTrust}</p></div></div>
-        <div className="hero-visual"><div className="hero-image-frame"><img src={heroImage} alt="" /></div><div className="hero-floating top">✦ <span>{t.heroBadge}</span></div><div className="hero-floating bottom"><b>✓</b><span>{t.heroStat}</span></div></div>
-      </div></section>
-      <section className="section calculator"><div className="container calculator-grid"><div className="calculator-copy"><p className="eyebrow"><span/> {t.calcKicker}</p><h2>{t.calcTitle}</h2><p>{t.calcText}</p><a className="text-cta" href="#inquiry">{t.calcCta} <b>→</b></a></div><div className="calculator-card"><div className="range-field"><div className="range-label"><label htmlFor="amount">{t.financeAmount}</label><output>{formatNumber(amount, t.locale)} <small>{t.sar}</small></output></div><input id="amount" className="range" type="range" min="10000" max="1500000" step="1000" value={amount} onInput={e => setAmount(Number(e.currentTarget.value))} style={{'--progress': `${((amount - 10000) / 1490000) * 100}%`}}/><div className="range-limits"><span>10,000</span><span>1,500,000</span></div></div><div className="range-field"><div className="range-label"><label htmlFor="months">{t.repaymentTerm}</label><output>{formatNumber(months, t.locale)} <small>{t.months}</small></output></div><input id="months" className="range" type="range" min="6" max="60" step="1" value={months} onInput={e => setMonths(Number(e.currentTarget.value))} style={{'--progress': `${((months - 6) / 54) * 100}%`}}/><div className="range-limits"><span>6</span><span>60</span></div></div><div className="estimate"><span>{t.estimatedPayment}</span><strong>{formatNumber(monthly, t.locale)} <small>{t.sar}</small></strong><div><p><span>{t.totalPayable}</span><b>{formatNumber(totalPayable, t.locale)} {t.sar}</b></p><p><span>{t.annualProfit}</span><b>2.15%</b></p></div></div><p className="calc-disclaimer">{t.calcDisclaimer}</p></div></div></section>
+      <section className="hero">
+        <img className="hero-image" src={familyHero} alt="A father and son walking together in a park" />
+        <div className="hero-content">
+          <p className="hero-welcome">{t.heroEyebrow}</p>
+          <h1>{t.heroTitle}</h1>
+          <p className="hero-text">{t.heroText}</p>
+          <a className="button hero-cta" href="#inquiry">{t.heroCta}<b>→</b></a>
+        </div>
+      </section>
+      <section className="section application-section" id="inquiry">
+        <div className="container">
+          <div className="application-card">
+            <div className="product-tabs" role="group" aria-label={t.chooseProduct}>
+              <button type="button" aria-pressed={productType === "personal-loan"} onClick={() => changeProductType("personal-loan")} disabled={pending}>{t.personalLoan}</button>
+              <button type="button" aria-pressed={productType === "credit-card"} onClick={() => changeProductType("credit-card")} disabled={pending}>{t.creditCard}</button>
+            </div>
+            <div className="application-heading">
+              <h2>{productType === "credit-card" ? t.cardTitle : t.loanTitle}</h2>
+              <p>{productType === "credit-card" ? t.cardDescription : t.loanDescription}</p>
+            </div>
+            <div className="field product-select">
+              <label htmlFor="productType">{t.productType}</label>
+              <select id="productType" value={productType} onChange={event => changeProductType(event.target.value)} disabled={pending}>
+                <option value="personal-loan">{t.loanProduct}</option>
+                <option value="credit-card">{t.cardProduct}</option>
+              </select>
+            </div>
+            {productType === "personal-loan" ? <div className="loan-calculator">
+              <div className="range-field">
+                <div className="range-label"><label htmlFor="amount">{t.financeAmount}</label><output>{formatNumber(amount, t.locale)} <small>{t.sar}</small></output></div>
+                <input id="amount" className="range" type="range" min="10000" max="1500000" step="1000" value={amount} onInput={e => setAmount(Number(e.currentTarget.value))} style={{'--progress': `${((amount - 10000) / 1490000) * 100}%`}}/>
+                <div className="range-limits"><span>10,000</span><span>1,500,000</span></div>
+              </div>
+              <div className="range-field">
+                <div className="range-label"><label htmlFor="months">{t.repaymentTerm}</label><output>{formatNumber(months, t.locale)} <small>{t.months}</small></output></div>
+                <input id="months" className="range" type="range" min="6" max="60" step="1" value={months} onInput={e => setMonths(Number(e.currentTarget.value))} style={{'--progress': `${((months - 6) / 54) * 100}%`}}/>
+                <div className="range-limits"><span>6</span><span>60</span></div>
+              </div>
+              <div className="estimate"><span>{t.estimatedPayment}</span><strong>{formatNumber(monthly, t.locale)} <small>{t.sar}</small></strong><div><p><span>{t.totalPayable}</span><b>{formatNumber(totalPayable, t.locale)} {t.sar}</b></p><p><span>{t.annualProfit}</span><b>2.15%</b></p></div></div>
+              <p className="calc-disclaimer">{t.calcDisclaimer}</p>
+            </div> : <div className="card-guidance"><strong>{t.cardGuidanceTitle}</strong><p>{t.cardGuidance}</p></div>}
+            <div className="customer-heading"><h3>{t.customerDetails}</h3></div>
+            <form className="application-form" onSubmit={submit} noValidate>
+              <div className="field"><label htmlFor="fullName">{t.fullName}</label><div className="input-wrap"><Icon>◯</Icon><input id="fullName" name="fullName" autoComplete="name" placeholder={t.fullNamePlaceholder} value={data.fullName} onChange={e => change("fullName", e.target.value)} maxLength={100} required aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "fullName-error" : undefined} disabled={pending}/></div>{fieldError("fullName")}</div>
+              <div className="form-row"><div className="field"><label htmlFor="iqama">{t.iqama}</label><div className="input-wrap"><Icon>▣</Icon><input id="iqama" name="iqama" inputMode="numeric" autoComplete="off" placeholder={t.iqamaPlaceholder} value={data.iqama} onChange={e => change("iqama", e.target.value)} maxLength={10} required aria-invalid={!!errors.iqama} aria-describedby={errors.iqama ? "iqama-error" : undefined} disabled={pending}/></div>{fieldError("iqama")}</div>
+              <div className="field"><label htmlFor="salary">{t.salary}</label><div className="input-wrap"><Icon>◈</Icon><input id="salary" name="salary" inputMode="decimal" placeholder={t.salaryPlaceholder} value={data.salary} onChange={e => change("salary", e.target.value)} maxLength={18} required aria-invalid={!!errors.salary} aria-describedby={errors.salary ? "salary-error" : undefined} disabled={pending}/><small>{t.sar}</small></div>{fieldError("salary")}</div></div>
+              <div className="field"><label htmlFor="mobile">{t.mobile}</label><div className="phone-wrap"><select aria-label={t.country} value={data.country} onChange={e => change("country", e.target.value)} disabled={pending}>{countries.map(c => <option key={c.code} value={c.code}>{c.name} ({c.prefix})</option>)}</select><div className="input-wrap"><Icon>⌕</Icon><input id="mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={t.mobilePlaceholder} value={data.mobile} onChange={e => change("mobile", e.target.value)} maxLength={25} required aria-invalid={!!errors.mobile} aria-describedby={errors.mobile ? "mobile-error" : undefined} disabled={pending}/></div></div>{fieldError("mobile")}</div>
+              {error && <div className="error-banner" role="alert">{t[error]}</div>}
+              <button ref={submitButton} className="button primary submit" disabled={pending} type="submit">{pending && <i className="spinner"/>}{pending ? t.submitting : productType === "credit-card" ? t.submitCard : t.submitLoan}<b>→</b></button>
+            </form>
+          </div>
+        </div>
+      </section>
       <section className="section benefits" id="benefits"><div className="container"><div className="section-heading"><p className="eyebrow"><span/> {t.benefitKicker}</p><h2>{t.benefitTitle}</h2><p>{t.benefitText}</p></div><div className="benefit-grid">{t.benefits.map(item => <article className="benefit-card" key={item.title}><div className="benefit-icon">{item.icon}</div><h3>{item.title}</h3><p>{item.text}</p></article>)}</div></div></section>
       <section className="section how" id="how-it-works"><div className="container"><div className="section-heading"><p className="eyebrow"><span/> {t.howKicker}</p><h2>{t.howTitle}</h2><p>{t.howText}</p></div><div className="steps">{t.steps.map(step => <article className="step" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div></div></section>
-      <section className="section inquiry" id="inquiry"><div className="container inquiry-grid"><div className="inquiry-copy"><p className="eyebrow"><span/> {t.formKicker}</p><h2>{t.formTitle}</h2><p>{t.formText}</p><div className="inquiry-note"><b>✓</b><span>{t.privacy}</span></div></div>
-        <section className="form-card" aria-label={t.formTitle}><form onSubmit={submit} noValidate>
-          <div className="field"><label htmlFor="fullName">{t.fullName}</label><div className="input-wrap"><Icon>◯</Icon><input id="fullName" name="fullName" autoComplete="name" placeholder={t.fullNamePlaceholder} value={data.fullName} onChange={e => change("fullName", e.target.value)} maxLength={100} required aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "fullName-error" : undefined} disabled={pending}/></div>{fieldError("fullName")}</div>
-          <div className="form-row"><div className="field"><label htmlFor="iqama">{t.iqama}</label><div className="input-wrap"><Icon>▣</Icon><input id="iqama" name="iqama" inputMode="numeric" autoComplete="off" placeholder={t.iqamaPlaceholder} value={data.iqama} onChange={e => change("iqama", e.target.value)} maxLength={10} required aria-invalid={!!errors.iqama} aria-describedby={errors.iqama ? "iqama-error" : undefined} disabled={pending}/></div>{fieldError("iqama")}</div>
-          <div className="field"><label htmlFor="salary">{t.salary}</label><div className="input-wrap"><Icon>◈</Icon><input id="salary" name="salary" inputMode="decimal" placeholder={t.salaryPlaceholder} value={data.salary} onChange={e => change("salary", e.target.value)} maxLength={18} required aria-invalid={!!errors.salary} aria-describedby={errors.salary ? "salary-error" : undefined} disabled={pending}/><small>{t.sar}</small></div>{fieldError("salary")}</div></div>
-          <div className="field"><label htmlFor="mobile">{t.mobile}</label><div className="phone-wrap"><select aria-label={t.country} value={data.country} onChange={e => change("country", e.target.value)} disabled={pending}>{countries.map(c => <option key={c.code} value={c.code}>{c.name} ({c.prefix})</option>)}</select><div className="input-wrap"><Icon>⌕</Icon><input id="mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={t.mobilePlaceholder} value={data.mobile} onChange={e => change("mobile", e.target.value)} maxLength={25} required aria-invalid={!!errors.mobile} aria-describedby={errors.mobile ? "mobile-error" : undefined} disabled={pending}/></div></div>{fieldError("mobile")}</div>
-          {error && <div className="error-banner" role="alert">{t[error]}</div>}<button ref={submitButton} className="button primary submit" disabled={pending} type="submit">{pending && <i className="spinner"/>}{pending ? t.submitting : t.submit}<b>→</b></button>
-        </form></section>
-      </div></section>
       <section className="section faq" id="faq"><div className="container faq-grid"><div className="faq-copy"><p className="eyebrow"><span/> {t.faqKicker}</p><h2>{t.faqTitle}</h2><p>{t.faqText}</p></div><div className="faq-list">{t.faq.map((item,index) => <article className={openFaq === index ? "faq-item open" : "faq-item"} key={item.q}><button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{item.q}</span><b>+</b></button><div className="faq-answer"><p>{item.a}</p></div></article>)}</div></div></section>
     </main>
     <footer className="footer"><div className="container footer-inner"><div className="footer-brand"><Logo label={t.brand}/><p>{t.footerText}</p></div><div className="footer-meta"><span>{t.footerLinks}</span><small>© {new Date().getFullYear()} {t.rights}</small></div></div></footer>
