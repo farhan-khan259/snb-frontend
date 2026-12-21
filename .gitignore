@@ -3,7 +3,6 @@ dist/
 
 # Local configuration
 .env
-.env.*
 !.env.example
 
 # Tooling and runtime artifacts
@@ -13,3 +12,4 @@ vite.config.*.timestamp-*
 
 # OS files
 .DS_Store
+config.bat
