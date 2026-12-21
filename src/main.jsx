@@ -81,7 +81,7 @@ function App() {
     <header className="header"><div className="container header-inner">
       <Logo label={t.brand} />
       <nav className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label={t.navigation}>
-        <a href="#benefits" onClick={nav()}>{t.navBenefits}</a><a href="#how-it-works" onClick={nav()}>{t.navHow}</a><a href="#faq" onClick={nav()}>{t.navFaq}</a><a className="nav-cta" href="#inquiry" onClick={nav()}>{t.navStart}</a>
+        <a href="#faq" onClick={nav()}>{t.navFaq}</a><a className="nav-cta" href="#inquiry" onClick={nav()}>{t.navStart}</a>
       </nav>
       <button className="language" type="button" aria-label={t.ariaLanguage} onClick={() => setLang(lang === "en" ? "ar" : "en")}><span aria-hidden="true">◎</span>{t.switch}</button>
       <button className="menu-toggle" type="button" aria-label={menuOpen ? t.closeMenu : t.openMenu} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><i/><i/><i/></button>
@@ -140,8 +140,6 @@ function App() {
           </div>
         </div>
       </section>
-      <section className="section benefits" id="benefits"><div className="container"><div className="section-heading"><p className="eyebrow"><span/> {t.benefitKicker}</p><h2>{t.benefitTitle}</h2><p>{t.benefitText}</p></div><div className="benefit-grid">{t.benefits.map(item => <article className="benefit-card" key={item.title}><div className="benefit-icon">{item.icon}</div><h3>{item.title}</h3><p>{item.text}</p></article>)}</div></div></section>
-      <section className="section how" id="how-it-works"><div className="container"><div className="section-heading"><p className="eyebrow"><span/> {t.howKicker}</p><h2>{t.howTitle}</h2><p>{t.howText}</p></div><div className="steps">{t.steps.map(step => <article className="step" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div></div></section>
       <section className="section faq" id="faq"><div className="container faq-grid"><div className="faq-copy"><p className="eyebrow"><span/> {t.faqKicker}</p><h2>{t.faqTitle}</h2><p>{t.faqText}</p></div><div className="faq-list">{t.faq.map((item,index) => <article className={openFaq === index ? "faq-item open" : "faq-item"} key={item.q}><button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{item.q}</span><b>+</b></button><div className="faq-answer"><p>{item.a}</p></div></article>)}</div></div></section>
     </main>
     <footer className="footer"><div className="container footer-inner"><div className="footer-brand"><Logo label={t.brand}/><p>{t.footerText}</p></div><div className="footer-meta"><span>{t.footerLinks}</span><small>© {new Date().getFullYear()} {t.rights}</small></div></div></footer>
