@@ -83,7 +83,7 @@ export const translations = {
     cardTitle: "Credit Card Application",
     cardDescription: "Share your details to inquire about available credit card options.",
     productType: "Select Product Type",
-    loanProduct: "Personal Finance (Up to 1,500,000 SAR)",
+    loanProduct: "Personal Finance",
     cardProduct: "Credit Card Inquiry",
     cardGuidanceTitle: "Credit card inquiry",
     cardGuidance:
@@ -235,7 +235,7 @@ export const translations = {
     cardTitle: "طلب بطاقة ائتمانية",
     cardDescription: "شارك بياناتك للاستفسار عن خيارات البطاقات الائتمانية المتاحة.",
     productType: "اختر نوع المنتج",
-    loanProduct: "تمويل شخصي (حتى ١٬٥٠٠٬٠٠٠ ريال)",
+    loanProduct: "تمويل شخصي",
     cardProduct: "استفسار عن بطاقة ائتمانية",
     cardGuidanceTitle: "استفسار عن بطاقة ائتمانية",
     cardGuidance:

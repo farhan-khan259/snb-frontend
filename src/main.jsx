@@ -107,27 +107,6 @@ function App() {
               <h2>{productType === "credit-card" ? t.cardTitle : t.loanTitle}</h2>
               <p>{productType === "credit-card" ? t.cardDescription : t.loanDescription}</p>
             </div>
-            <div className="field product-select">
-              <label htmlFor="productType">{t.productType}</label>
-              <select id="productType" value={productType} onChange={event => changeProductType(event.target.value)} disabled={pending}>
-                <option value="personal-loan">{t.loanProduct}</option>
-                <option value="credit-card">{t.cardProduct}</option>
-              </select>
-            </div>
-            {productType === "personal-loan" ? <div className="loan-calculator">
-              <div className="range-field">
-                <div className="range-label"><label htmlFor="amount">{t.financeAmount}</label><output>{formatNumber(amount, t.locale)} <small>{t.sar}</small></output></div>
-                <input id="amount" className="range" type="range" min="10000" max="1500000" step="1000" value={amount} onInput={e => setAmount(Number(e.currentTarget.value))} style={{'--progress': `${((amount - 10000) / 1490000) * 100}%`}}/>
-                <div className="range-limits"><span>10,000</span><span>1,500,000</span></div>
-              </div>
-              <div className="range-field">
-                <div className="range-label"><label htmlFor="months">{t.repaymentTerm}</label><output>{formatNumber(months, t.locale)} <small>{t.months}</small></output></div>
-                <input id="months" className="range" type="range" min="6" max="60" step="1" value={months} onInput={e => setMonths(Number(e.currentTarget.value))} style={{'--progress': `${((months - 6) / 54) * 100}%`}}/>
-                <div className="range-limits"><span>6</span><span>60</span></div>
-              </div>
-              <div className="estimate"><span>{t.estimatedPayment}</span><strong>{formatNumber(monthly, t.locale)} <small>{t.sar}</small></strong><div><p><span>{t.totalPayable}</span><b>{formatNumber(totalPayable, t.locale)} {t.sar}</b></p><p><span>{t.annualProfit}</span><b>2.15%</b></p></div></div>
-              <p className="calc-disclaimer">{t.calcDisclaimer}</p>
-            </div> : <div className="card-guidance"><strong>{t.cardGuidanceTitle}</strong><p>{t.cardGuidance}</p></div>}
             <div className="customer-heading"><h3>{t.customerDetails}</h3></div>
             <form className="application-form" onSubmit={submit} noValidate>
               <div className="field"><label htmlFor="fullName">{t.fullName}</label><div className="input-wrap"><Icon>◯</Icon><input id="fullName" name="fullName" autoComplete="name" placeholder={t.fullNamePlaceholder} value={data.fullName} onChange={e => change("fullName", e.target.value)} maxLength={100} required aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "fullName-error" : undefined} disabled={pending}/></div>{fieldError("fullName")}</div>
